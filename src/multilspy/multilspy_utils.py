@@ -27,45 +27,21 @@ class TextUtils:
         """
         Returns the zero-indexed line and column number of the given index in the given text
         """
-        l = 0
-        c = 0
-        idx = 0
-        while idx < index:
-            if text[idx] == '\n':
-                l += 1
-                c = 0
-            else:
-                c += 1
-            idx += 1
-
-        return l, c
+        pass
     
     @staticmethod
     def get_index_from_line_col(text: str, line: int, col: int) -> int:
         """
         Returns the index of the given zero-indexed line and column number in the given text
         """
-        idx = 0
-        while line > 0:
-            assert idx < len(text), (idx, len(text), text)
-            if text[idx] == "\n":
-                line -= 1
-            idx += 1
-        idx += col
-        return idx
+        pass
     
     @staticmethod
     def get_updated_position_from_line_and_column_and_edit(l: int, c: int, text_to_be_inserted: str) -> Tuple[int, int]:
         """
         Utility function to get the position of the cursor after inserting text at a given line and column.
         """
-        num_newlines_in_gen_text = text_to_be_inserted.count('\n')
-        if num_newlines_in_gen_text > 0:
-            l += num_newlines_in_gen_text
-            c = len(text_to_be_inserted.split('\n')[-1])
-        else:
-            c += len(text_to_be_inserted)
-        return (l, c)
+        pass
 
 class PathUtils:
     """
@@ -78,16 +54,7 @@ class PathUtils:
 
         This method was obtained from https://stackoverflow.com/a/61922504
         """
-        try:
-            from urllib.parse import urlparse, unquote
-            from urllib.request import url2pathname
-        except ImportError:
-            # backwards compatability
-            from urlparse import urlparse
-            from urllib import unquote, url2pathname
-        parsed = urlparse(uri)
-        host = "{0}{0}{mnt}{0}".format(os.path.sep, mnt=parsed.netloc)
-        return os.path.normpath(os.path.join(host, url2pathname(unquote(parsed.path))))
+        pass
 
     @staticmethod
     def get_relative_path(path: str, base_path: str) -> Union[str, None]:
@@ -95,9 +62,7 @@ class PathUtils:
         Gets relative path if it's possible (paths should be on the same drive),
         returns `None` otherwise.
         """
-        if PurePath(path).drive == PurePath(base_path).drive:
-            return str(PurePath(os.path.relpath(path, base_path)))
-        return None
+        pass
 
 class FileUtils:
     """
@@ -109,19 +74,7 @@ class FileUtils:
         """
         Reads the file at the given path and returns the contents as a string.
         """
-        encodings = ["utf-8-sig", "utf-16"]
-        try:
-            for encoding in encodings:
-                try:
-                    with open(file_path, "r", encoding=encoding) as inp_file:
-                        return inp_file.read()
-                except UnicodeError:
-                    continue
-        except Exception as exc:
-            logger.log(f"File read '{file_path}' failed: {exc}", logging.ERROR)
-            raise MultilspyException("File read failed.") from None
-        logger.log(f"File read '{file_path}' failed: Unsupported encoding.", logging.ERROR)
-        raise MultilspyException(f"File read '{file_path}' failed: Unsupported encoding.") from None
+        pass
     
     @staticmethod
     def download_file(logger: MultilspyLogger, url: str, target_path: str) -> None:
@@ -230,29 +183,5 @@ class PlatformUtils:
         """
         Returns the dotnet version for the current system
         """
-        try:
-            result = subprocess.run(["dotnet", "--list-runtimes"], capture_output=True, check=True)
-            version = ''
-            for line in result.stdout.decode('utf-8').split('\n'):
-                if line.startswith('Microsoft.NETCore.App'):
-                    version = line.split(' ')[1]
-                    break
-            if version == '':
-                raise MultilspyException("dotnet not found on the system")
-            if version.startswith("8"):
-                return DotnetVersion.V8
-            elif version.startswith("7"):
-                return DotnetVersion.V7
-            elif version.startswith("6"):
-                return DotnetVersion.V6
-            elif version.startswith("4"):
-                return DotnetVersion.V4
-            else:
-                raise MultilspyException("Unknown dotnet version: " + version)
-        except (FileNotFoundError, subprocess.CalledProcessError):
-            try:
-                result = subprocess.run(["mono", "--version"], capture_output=True, check=True)
-                return DotnetVersion.VMONO
-            except (FileNotFoundError, subprocess.CalledProcessError):
-                raise MultilspyException("dotnet or mono not found on the system")
+        pass
 

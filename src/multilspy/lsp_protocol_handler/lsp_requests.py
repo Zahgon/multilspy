@@ -43,7 +43,7 @@ class LspRequest:
         document position. The request's parameter is of type [TextDocumentPositionParams]
         (#TextDocumentPositionParams) the response is of type {@link Definition} or a
         Thenable that resolves to such."""
-        return await self.send_request("textDocument/implementation", params)
+        pass
 
     async def type_definition(
         self, params: lsp_types.TypeDefinitionParams
@@ -52,7 +52,7 @@ class LspRequest:
         document position. The request's parameter is of type [TextDocumentPositionParams]
         (#TextDocumentPositionParams) the response is of type {@link Definition} or a
         Thenable that resolves to such."""
-        return await self.send_request("textDocument/typeDefinition", params)
+        pass
 
     async def document_color(
         self, params: lsp_types.DocumentColorParams
@@ -61,7 +61,7 @@ class LspRequest:
         parameter is of type {@link DocumentColorParams} the
         response is of type {@link ColorInformation ColorInformation[]} or a Thenable
         that resolves to such."""
-        return await self.send_request("textDocument/documentColor", params)
+        pass
 
     async def color_presentation(
         self, params: lsp_types.ColorPresentationParams
@@ -70,7 +70,7 @@ class LspRequest:
         parameter is of type {@link ColorPresentationParams} the
         response is of type {@link ColorInformation ColorInformation[]} or a Thenable
         that resolves to such."""
-        return await self.send_request("textDocument/colorPresentation", params)
+        pass
 
     async def folding_range(
         self, params: lsp_types.FoldingRangeParams
@@ -79,7 +79,7 @@ class LspRequest:
         parameter is of type {@link FoldingRangeParams}, the
         response is of type {@link FoldingRangeList} or a Thenable
         that resolves to such."""
-        return await self.send_request("textDocument/foldingRange", params)
+        pass
 
     async def declaration(
         self, params: lsp_types.DeclarationParams
@@ -89,7 +89,7 @@ class LspRequest:
         (#TextDocumentPositionParams) the response is of type {@link Declaration}
         or a typed array of {@link DeclarationLink} or a Thenable that resolves
         to such."""
-        return await self.send_request("textDocument/declaration", params)
+        pass
 
     async def selection_range(
         self, params: lsp_types.SelectionRangeParams
@@ -98,7 +98,7 @@ class LspRequest:
         parameter is of type {@link SelectionRangeParams}, the
         response is of type {@link SelectionRange SelectionRange[]} or a Thenable
         that resolves to such."""
-        return await self.send_request("textDocument/selectionRange", params)
+        pass
 
     async def prepare_call_hierarchy(
         self, params: lsp_types.CallHierarchyPrepareParams
@@ -107,7 +107,7 @@ class LspRequest:
         Can be used as an input to an incoming or outgoing call hierarchy.
 
         @since 3.16.0"""
-        return await self.send_request("textDocument/prepareCallHierarchy", params)
+        pass
 
     async def incoming_calls(
         self, params: lsp_types.CallHierarchyIncomingCallsParams
@@ -115,7 +115,7 @@ class LspRequest:
         """A request to resolve the incoming calls for a given `CallHierarchyItem`.
 
         @since 3.16.0"""
-        return await self.send_request("callHierarchy/incomingCalls", params)
+        pass
 
     async def outgoing_calls(
         self, params: lsp_types.CallHierarchyOutgoingCallsParams
@@ -123,25 +123,25 @@ class LspRequest:
         """A request to resolve the outgoing calls for a given `CallHierarchyItem`.
 
         @since 3.16.0"""
-        return await self.send_request("callHierarchy/outgoingCalls", params)
+        pass
 
     async def semantic_tokens_full(
         self, params: lsp_types.SemanticTokensParams
     ) -> Union["lsp_types.SemanticTokens", None]:
         """@since 3.16.0"""
-        return await self.send_request("textDocument/semanticTokens/full", params)
+        pass
 
     async def semantic_tokens_delta(
         self, params: lsp_types.SemanticTokensDeltaParams
     ) -> Union["lsp_types.SemanticTokens", "lsp_types.SemanticTokensDelta", None]:
         """@since 3.16.0"""
-        return await self.send_request("textDocument/semanticTokens/full/delta", params)
+        pass
 
     async def semantic_tokens_range(
         self, params: lsp_types.SemanticTokensRangeParams
     ) -> Union["lsp_types.SemanticTokens", None]:
         """@since 3.16.0"""
-        return await self.send_request("textDocument/semanticTokens/range", params)
+        pass
 
     async def linked_editing_range(
         self, params: lsp_types.LinkedEditingRangeParams
@@ -149,7 +149,7 @@ class LspRequest:
         """A request to provide ranges that can be edited together.
 
         @since 3.16.0"""
-        return await self.send_request("textDocument/linkedEditingRange", params)
+        pass
 
     async def will_create_files(
         self, params: lsp_types.CreateFilesParams
@@ -158,7 +158,7 @@ class LspRequest:
         created as long as the creation is triggered from within the client.
 
         @since 3.16.0"""
-        return await self.send_request("workspace/willCreateFiles", params)
+        pass
 
     async def will_rename_files(
         self, params: lsp_types.RenameFilesParams
@@ -167,7 +167,7 @@ class LspRequest:
         renamed as long as the rename is triggered from within the client.
 
         @since 3.16.0"""
-        return await self.send_request("workspace/willRenameFiles", params)
+        pass
 
     async def will_delete_files(
         self, params: lsp_types.DeleteFilesParams
@@ -176,7 +176,7 @@ class LspRequest:
         files were deleted from within the client.
 
         @since 3.16.0"""
-        return await self.send_request("workspace/willDeleteFiles", params)
+        pass
 
     async def moniker(
         self, params: lsp_types.MonikerParams
@@ -184,7 +184,7 @@ class LspRequest:
         """A request to get the moniker of a symbol at a given text document position.
         The request parameter is of type {@link TextDocumentPositionParams}.
         The response is of type {@link Moniker Moniker[]} or `null`."""
-        return await self.send_request("textDocument/moniker", params)
+        pass
 
     async def prepare_type_hierarchy(
         self, params: lsp_types.TypeHierarchyPrepareParams
@@ -193,7 +193,7 @@ class LspRequest:
         Can be used as an input to a subtypes or supertypes type hierarchy.
 
         @since 3.17.0"""
-        return await self.send_request("textDocument/prepareTypeHierarchy", params)
+        pass
 
     async def type_hierarchy_supertypes(
         self, params: lsp_types.TypeHierarchySupertypesParams
@@ -201,7 +201,7 @@ class LspRequest:
         """A request to resolve the supertypes for a given `TypeHierarchyItem`.
 
         @since 3.17.0"""
-        return await self.send_request("typeHierarchy/supertypes", params)
+        pass
 
     async def type_hierarchy_subtypes(
         self, params: lsp_types.TypeHierarchySubtypesParams
@@ -209,7 +209,7 @@ class LspRequest:
         """A request to resolve the subtypes for a given `TypeHierarchyItem`.
 
         @since 3.17.0"""
-        return await self.send_request("typeHierarchy/subtypes", params)
+        pass
 
     async def inline_value(
         self, params: lsp_types.InlineValueParams
@@ -219,7 +219,7 @@ class LspRequest:
         {@link InlineValue InlineValue[]} or a Thenable that resolves to such.
 
         @since 3.17.0"""
-        return await self.send_request("textDocument/inlineValue", params)
+        pass
 
     async def inlay_hint(
         self, params: lsp_types.InlayHintParams
@@ -229,7 +229,7 @@ class LspRequest:
         {@link InlayHint InlayHint[]} or a Thenable that resolves to such.
 
         @since 3.17.0"""
-        return await self.send_request("textDocument/inlayHint", params)
+        pass
 
     async def resolve_inlay_hint(
         self, params: lsp_types.InlayHint
@@ -239,7 +239,7 @@ class LspRequest:
         of type {@link InlayHint} or a Thenable that resolves to such.
 
         @since 3.17.0"""
-        return await self.send_request("inlayHint/resolve", params)
+        pass
 
     async def text_document_diagnostic(
         self, params: lsp_types.DocumentDiagnosticParams
@@ -247,7 +247,7 @@ class LspRequest:
         """The document diagnostic request definition.
 
         @since 3.17.0"""
-        return await self.send_request("textDocument/diagnostic", params)
+        pass
 
     async def workspace_diagnostic(
         self, params: lsp_types.WorkspaceDiagnosticParams
@@ -255,7 +255,7 @@ class LspRequest:
         """The workspace diagnostic request definition.
 
         @since 3.17.0"""
-        return await self.send_request("workspace/diagnostic", params)
+        pass
 
     async def initialize(
         self, params: lsp_types.InitializeParams
@@ -265,14 +265,14 @@ class LspRequest:
         The requests parameter is of type {@link InitializeParams}
         the response if of type {@link InitializeResult} of a Thenable that
         resolves to such."""
-        return await self.send_request("initialize", params)
+        pass
 
     async def shutdown(self) -> None:
         """A shutdown request is sent from the client to the server.
         It is sent once when the client decides to shutdown the
         server. The only notification that is sent after a shutdown request
         is the exit event."""
-        return await self.send_request("shutdown")
+        pass
 
     async def will_save_wait_until(
         self, params: lsp_types.WillSaveTextDocumentParams
@@ -283,7 +283,7 @@ class LspRequest:
         clients might drop results if computing the text edits took too long or if a
         server constantly fails on this request. This is done to keep the save fast and
         reliable."""
-        return await self.send_request("textDocument/willSaveWaitUntil", params)
+        pass
 
     async def completion(
         self, params: lsp_types.CompletionParams
@@ -298,7 +298,7 @@ class LspRequest:
         request. However, properties that are needed for the initial sorting and filtering, like `sortText`,
         `filterText`, `insertText`, and `textEdit`, must not be changed during resolve.
         """
-        return await self.send_request("textDocument/completion", params)
+        pass
 
     async def resolve_completion_item(
         self, params: lsp_types.CompletionItem
@@ -306,7 +306,7 @@ class LspRequest:
         """Request to resolve additional information for a given completion item.The request's
         parameter is of type {@link CompletionItem} the response
         is of type {@link CompletionItem} or a Thenable that resolves to such."""
-        return await self.send_request("completionItem/resolve", params)
+        pass
 
     async def hover(
         self, params: lsp_types.HoverParams
@@ -314,12 +314,12 @@ class LspRequest:
         """Request to request hover information at a given text document position. The request's
         parameter is of type {@link TextDocumentPosition} the response is of
         type {@link Hover} or a Thenable that resolves to such."""
-        return await self.send_request("textDocument/hover", params)
+        pass
 
     async def signature_help(
         self, params: lsp_types.SignatureHelpParams
     ) -> Union["lsp_types.SignatureHelp", None]:
-        return await self.send_request("textDocument/signatureHelp", params)
+        pass
 
     async def definition(
         self, params: lsp_types.DefinitionParams
@@ -329,7 +329,7 @@ class LspRequest:
         (#TextDocumentPosition) the response is of either type {@link Definition}
         or a typed array of {@link DefinitionLink} or a Thenable that resolves
         to such."""
-        return await self.send_request("textDocument/definition", params)
+        pass
 
     async def references(
         self, params: lsp_types.ReferenceParams
@@ -338,7 +338,7 @@ class LspRequest:
         by the given text document position. The request's parameter is of
         type {@link ReferenceParams} the response is of type
         {@link Location Location[]} or a Thenable that resolves to such."""
-        return await self.send_request("textDocument/references", params)
+        pass
 
     async def document_highlight(
         self, params: lsp_types.DocumentHighlightParams
@@ -347,7 +347,7 @@ class LspRequest:
         text document position. The request's parameter is of type [TextDocumentPosition]
         (#TextDocumentPosition) the request response is of type [DocumentHighlight[]]
         (#DocumentHighlight) or a Thenable that resolves to such."""
-        return await self.send_request("textDocument/documentHighlight", params)
+        pass
 
     async def document_symbol(
         self, params: lsp_types.DocumentSymbolParams
@@ -358,13 +358,13 @@ class LspRequest:
         parameter is of type {@link TextDocumentIdentifier} the
         response is of type {@link SymbolInformation SymbolInformation[]} or a Thenable
         that resolves to such."""
-        return await self.send_request("textDocument/documentSymbol", params)
+        pass
 
     async def code_action(
         self, params: lsp_types.CodeActionParams
     ) -> Union[List[Union["lsp_types.Command", "lsp_types.CodeAction"]], None]:
         """A request to provide commands for the given text document and range."""
-        return await self.send_request("textDocument/codeAction", params)
+        pass
 
     async def resolve_code_action(
         self, params: lsp_types.CodeAction
@@ -372,7 +372,7 @@ class LspRequest:
         """Request to resolve additional information for a given code action.The request's
         parameter is of type {@link CodeAction} the response
         is of type {@link CodeAction} or a Thenable that resolves to such."""
-        return await self.send_request("codeAction/resolve", params)
+        pass
 
     async def workspace_symbol(
         self, params: lsp_types.WorkspaceSymbolParams
@@ -388,7 +388,7 @@ class LspRequest:
          need to advertise support for WorkspaceSymbols via the client capability
          `workspace.symbol.resolveSupport`.
         """
-        return await self.send_request("workspace/symbol", params)
+        pass
 
     async def resolve_workspace_symbol(
         self, params: lsp_types.WorkspaceSymbol
@@ -397,25 +397,25 @@ class LspRequest:
         symbol's location.
 
         @since 3.17.0"""
-        return await self.send_request("workspaceSymbol/resolve", params)
+        pass
 
     async def code_lens(
         self, params: lsp_types.CodeLensParams
     ) -> Union[List["lsp_types.CodeLens"], None]:
         """A request to provide code lens for the given text document."""
-        return await self.send_request("textDocument/codeLens", params)
+        pass
 
     async def resolve_code_lens(
         self, params: lsp_types.CodeLens
     ) -> "lsp_types.CodeLens":
         """A request to resolve a command for a given code lens."""
-        return await self.send_request("codeLens/resolve", params)
+        pass
 
     async def document_link(
         self, params: lsp_types.DocumentLinkParams
     ) -> Union[List["lsp_types.DocumentLink"], None]:
         """A request to provide document links"""
-        return await self.send_request("textDocument/documentLink", params)
+        pass
 
     async def resolve_document_link(
         self, params: lsp_types.DocumentLink
@@ -423,31 +423,31 @@ class LspRequest:
         """Request to resolve additional information for a given document link. The request's
         parameter is of type {@link DocumentLink} the response
         is of type {@link DocumentLink} or a Thenable that resolves to such."""
-        return await self.send_request("documentLink/resolve", params)
+        pass
 
     async def formatting(
         self, params: lsp_types.DocumentFormattingParams
     ) -> Union[List["lsp_types.TextEdit"], None]:
         """A request to to format a whole document."""
-        return await self.send_request("textDocument/formatting", params)
+        pass
 
     async def range_formatting(
         self, params: lsp_types.DocumentRangeFormattingParams
     ) -> Union[List["lsp_types.TextEdit"], None]:
         """A request to to format a range in a document."""
-        return await self.send_request("textDocument/rangeFormatting", params)
+        pass
 
     async def on_type_formatting(
         self, params: lsp_types.DocumentOnTypeFormattingParams
     ) -> Union[List["lsp_types.TextEdit"], None]:
         """A request to format a document on type."""
-        return await self.send_request("textDocument/onTypeFormatting", params)
+        pass
 
     async def rename(
         self, params: lsp_types.RenameParams
     ) -> Union["lsp_types.WorkspaceEdit", None]:
         """A request to rename a symbol."""
-        return await self.send_request("textDocument/rename", params)
+        pass
 
     async def prepare_rename(
         self, params: lsp_types.PrepareRenameParams
@@ -455,14 +455,14 @@ class LspRequest:
         """A request to test and perform the setup necessary for a rename.
 
         @since 3.16 - support for default behavior"""
-        return await self.send_request("textDocument/prepareRename", params)
+        pass
 
     async def execute_command(
         self, params: lsp_types.ExecuteCommandParams
     ) -> Union["lsp_types.LSPAny", None]:
         """A request send from the client to the server to execute a command. The request might return
         a workspace edit which the client will apply to the workspace."""
-        return await self.send_request("workspace/executeCommand", params)
+        pass
 
 
 class LspNotification:
@@ -474,35 +474,35 @@ class LspNotification:
     ) -> None:
         """The `workspace/didChangeWorkspaceFolders` notification is sent from the client to the server when the workspace
         folder configuration changes."""
-        return self.send_notification("workspace/didChangeWorkspaceFolders", params)
+        pass
 
     def cancel_work_done_progress(
         self, params: lsp_types.WorkDoneProgressCancelParams
     ) -> None:
         """The `window/workDoneProgress/cancel` notification is sent from  the client to the server to cancel a progress
         initiated on the server side."""
-        return self.send_notification("window/workDoneProgress/cancel", params)
+        pass
 
     def did_create_files(self, params: lsp_types.CreateFilesParams) -> None:
         """The did create files notification is sent from the client to the server when
         files were created from within the client.
 
         @since 3.16.0"""
-        return self.send_notification("workspace/didCreateFiles", params)
+        pass
 
     def did_rename_files(self, params: lsp_types.RenameFilesParams) -> None:
         """The did rename files notification is sent from the client to the server when
         files were renamed from within the client.
 
         @since 3.16.0"""
-        return self.send_notification("workspace/didRenameFiles", params)
+        pass
 
     def did_delete_files(self, params: lsp_types.DeleteFilesParams) -> None:
         """The will delete files request is sent from the client to the server before files are actually
         deleted as long as the deletion is triggered from within the client.
 
         @since 3.16.0"""
-        return self.send_notification("workspace/didDeleteFiles", params)
+        pass
 
     def did_open_notebook_document(
         self, params: lsp_types.DidOpenNotebookDocumentParams
@@ -510,12 +510,12 @@ class LspNotification:
         """A notification sent when a notebook opens.
 
         @since 3.17.0"""
-        return self.send_notification("notebookDocument/didOpen", params)
+        pass
 
     def did_change_notebook_document(
         self, params: lsp_types.DidChangeNotebookDocumentParams
     ) -> None:
-        return self.send_notification("notebookDocument/didChange", params)
+        pass
 
     def did_save_notebook_document(
         self, params: lsp_types.DidSaveNotebookDocumentParams
@@ -523,7 +523,7 @@ class LspNotification:
         """A notification sent when a notebook document is saved.
 
         @since 3.17.0"""
-        return self.send_notification("notebookDocument/didSave", params)
+        pass
 
     def did_close_notebook_document(
         self, params: lsp_types.DidCloseNotebookDocumentParams
@@ -531,18 +531,18 @@ class LspNotification:
         """A notification sent when a notebook closes.
 
         @since 3.17.0"""
-        return self.send_notification("notebookDocument/didClose", params)
+        pass
 
     def initialized(self, params: lsp_types.InitializedParams) -> None:
         """The initialized notification is sent from the client to the
         server after the client is fully initialized and the server
         is allowed to send requests from the server to the client."""
-        return self.send_notification("initialized", params)
+        pass
 
     def exit(self) -> None:
         """The exit event is sent from the client to the server to
         ask the server to exit its process."""
-        return self.send_notification("exit")
+        pass
 
     def workspace_did_change_configuration(
         self, params: lsp_types.DidChangeConfigurationParams
@@ -550,7 +550,7 @@ class LspNotification:
         """The configuration change notification is sent from the client to the server
         when the client's configuration has changed. The notification contains
         the changed configuration as defined by the language client."""
-        return self.send_notification("workspace/didChangeConfiguration", params)
+        pass
 
     def did_open_text_document(
         self, params: lsp_types.DidOpenTextDocumentParams
@@ -563,14 +563,14 @@ class LspNotification:
         be sent more than once without a corresponding close notification send before.
         This means open and close notification must be balanced and the max open count
         is one."""
-        return self.send_notification("textDocument/didOpen", params)
+        pass
 
     def did_change_text_document(
         self, params: lsp_types.DidChangeTextDocumentParams
     ) -> None:
         """The document change notification is sent from the client to the server to signal
         changes to a text document."""
-        return self.send_notification("textDocument/didChange", params)
+        pass
 
     def did_close_text_document(
         self, params: lsp_types.DidCloseTextDocumentParams
@@ -582,34 +582,34 @@ class LspNotification:
         is about managing the document's content. Receiving a close notification
         doesn't mean that the document was open in an editor before. A close
         notification requires a previous open notification to be sent."""
-        return self.send_notification("textDocument/didClose", params)
+        pass
 
     def did_save_text_document(
         self, params: lsp_types.DidSaveTextDocumentParams
     ) -> None:
         """The document save notification is sent from the client to the server when
         the document got saved in the client."""
-        return self.send_notification("textDocument/didSave", params)
+        pass
 
     def will_save_text_document(
         self, params: lsp_types.WillSaveTextDocumentParams
     ) -> None:
         """A document will save notification is sent from the client to the server before
         the document is actually saved."""
-        return self.send_notification("textDocument/willSave", params)
+        pass
 
     def did_change_watched_files(
         self, params: lsp_types.DidChangeWatchedFilesParams
     ) -> None:
         """The watched files notification is sent from the client to the server when
         the client detects changes to file watched by the language client."""
-        return self.send_notification("workspace/didChangeWatchedFiles", params)
+        pass
 
     def set_trace(self, params: lsp_types.SetTraceParams) -> None:
-        return self.send_notification("$/setTrace", params)
+        pass
 
     def cancel_request(self, params: lsp_types.CancelParams) -> None:
-        return self.send_notification("$/cancelRequest", params)
+        pass
 
     def progress(self, params: lsp_types.ProgressParams) -> None:
-        return self.send_notification("$/progress", params)
+        pass

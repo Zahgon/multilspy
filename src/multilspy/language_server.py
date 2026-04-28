@@ -73,68 +73,7 @@ class LanguageServer:
 
         :return LanguageServer: A language specific LanguageServer instance.
         """
-        if config.code_language == Language.PYTHON:
-            from multilspy.language_servers.jedi_language_server.jedi_server import (
-                JediServer,
-            )
-
-            return JediServer(config, logger, repository_root_path)
-        elif config.code_language == Language.JAVA:
-            from multilspy.language_servers.eclipse_jdtls.eclipse_jdtls import (
-                EclipseJDTLS,
-            )
-
-            return EclipseJDTLS(config, logger, repository_root_path)
-        elif config.code_language == Language.KOTLIN:
-            from multilspy.language_servers.kotlin_language_server.kotlin_language_server import (
-                KotlinLanguageServer,
-            )
-
-            return KotlinLanguageServer(config, logger, repository_root_path)
-        elif config.code_language == Language.RUST:
-            from multilspy.language_servers.rust_analyzer.rust_analyzer import (
-                RustAnalyzer,
-            )
-
-            return RustAnalyzer(config, logger, repository_root_path)
-        elif config.code_language == Language.CSHARP:
-            from multilspy.language_servers.omnisharp.omnisharp import OmniSharp
-
-            return OmniSharp(config, logger, repository_root_path)
-        elif config.code_language in [Language.TYPESCRIPT, Language.JAVASCRIPT]:
-            from multilspy.language_servers.typescript_language_server.typescript_language_server import (
-                TypeScriptLanguageServer,
-            )
-
-            return TypeScriptLanguageServer(config, logger, repository_root_path)
-        elif config.code_language == Language.GO:
-            from multilspy.language_servers.gopls.gopls import Gopls
-
-            return Gopls(config, logger, repository_root_path)
-        elif config.code_language == Language.RUBY:
-            from multilspy.language_servers.solargraph.solargraph import Solargraph
-
-            return Solargraph(config, logger, repository_root_path)
-        elif config.code_language == Language.DART:
-            from multilspy.language_servers.dart_language_server.dart_language_server import DartLanguageServer
-
-            return DartLanguageServer(config, logger, repository_root_path)
-        elif config.code_language == Language.CPP:
-            from multilspy.language_servers.clangd_language_server.clangd_language_server import ClangdLanguageServer
-
-            return ClangdLanguageServer(config, logger, repository_root_path)
-        elif config.code_language == Language.PHP:
-            from multilspy.language_servers.intelephense.intelephense import Intelephense
-
-            return Intelephense(config, logger, repository_root_path)
-        elif config.code_language == Language.ELIXIR:
-            from multilspy.language_servers.elixir_language_server.elixir_language_server import ElixirLanguageServer
-
-            return ElixirLanguageServer(config, logger, repository_root_path)
-
-        else:
-            logger.log(f"Language {config.code_language} is not supported", logging.ERROR)
-            raise MultilspyException(f"Language {config.code_language} is not supported")
+        pass
 
     def __init__(
         self,
@@ -170,7 +109,7 @@ class LanguageServer:
         if config.trace_lsp_communication:
 
             def logging_fn(source, target, msg):
-                self.logger.log(f"LSP: {source} -> {target}: {str(msg)}", logging.DEBUG)
+                pass
 
         else:
 
@@ -203,11 +142,7 @@ class LanguageServer:
         # LanguageServer has been shutdown
         ```
         """
-        self.server_started = True
-        try:
-            yield self
-        finally:
-            self.server_started = False
+        pass
 
     # TODO: Add support for more LSP features
 
@@ -218,51 +153,7 @@ class LanguageServer:
 
         :param relative_file_path: The relative path of the file to open.
         """
-        if not self.server_started:
-            self.logger.log(
-                "open_file called before Language Server started",
-                logging.ERROR,
-            )
-            raise MultilspyException("Language Server not started")
-
-        absolute_file_path = str(PurePath(self.repository_root_path, relative_file_path))
-        uri = pathlib.Path(absolute_file_path).as_uri()
-
-        if uri in self.open_file_buffers:
-            assert self.open_file_buffers[uri].uri == uri
-            assert self.open_file_buffers[uri].ref_count >= 1
-
-            self.open_file_buffers[uri].ref_count += 1
-        else:
-            contents = FileUtils.read_file(self.logger, absolute_file_path)
-
-            version = 0
-            self.open_file_buffers[uri] = LSPFileBuffer(uri, contents, version, self.language_id, 1)
-
-            self.server.notify.did_open_text_document(
-                {
-                    LSPConstants.TEXT_DOCUMENT: {
-                        LSPConstants.URI: uri,
-                        LSPConstants.LANGUAGE_ID: self.language_id,
-                        LSPConstants.VERSION: 0,
-                        LSPConstants.TEXT: contents,
-                    }
-                }
-            )
-        try:
-            yield
-        finally:
-            self.open_file_buffers[uri].ref_count -= 1
-
-            if self.open_file_buffers[uri].ref_count == 0:
-                self.server.notify.did_close_text_document(
-                    {
-                        LSPConstants.TEXT_DOCUMENT: {
-                            LSPConstants.URI: uri,
-                        }
-                    }
-                )
-                del self.open_file_buffers[uri]
+        pass
 
     def insert_text_at_position(
         self, relative_file_path: str, line: int, column: int, text_to_be_inserted: str
@@ -276,44 +167,7 @@ class LanguageServer:
         :param column: The column number at which text should be inserted.
         :param text_to_be_inserted: The text to insert.
         """
-        if not self.server_started:
-            self.logger.log(
-                "insert_text_at_position called before Language Server started",
-                logging.ERROR,
-            )
-            raise MultilspyException("Language Server not started")
-
-        absolute_file_path = str(PurePath(self.repository_root_path, relative_file_path))
-        uri = pathlib.Path(absolute_file_path).as_uri()
-
-        # Ensure the file is open
-        assert uri in self.open_file_buffers
-
-        file_buffer = self.open_file_buffers[uri]
-        file_buffer.version += 1
-        change_index = TextUtils.get_index_from_line_col(file_buffer.contents, line, column)
-        file_buffer.contents = (
-            file_buffer.contents[:change_index] + text_to_be_inserted + file_buffer.contents[change_index:]
-        )
-        self.server.notify.did_change_text_document(
-            {
-                LSPConstants.TEXT_DOCUMENT: {
-                    LSPConstants.VERSION: file_buffer.version,
-                    LSPConstants.URI: file_buffer.uri,
-                },
-                LSPConstants.CONTENT_CHANGES: [
-                    {
-                        LSPConstants.RANGE: {
-                            "start": {"line": line, "character": column},
-                            "end": {"line": line, "character": column},
-                        },
-                        "text": text_to_be_inserted,
-                    }
-                ],
-            }
-        )
-        new_l, new_c = TextUtils.get_updated_position_from_line_and_column_and_edit(line, column, text_to_be_inserted)
-        return multilspy_types.Position(line=new_l, character=new_c)
+        pass
 
     def delete_text_between_positions(
         self,
@@ -324,35 +178,7 @@ class LanguageServer:
         """
         Delete text between the given start and end positions in the given file and return the deleted text.
         """
-        if not self.server_started:
-            self.logger.log(
-                "insert_text_at_position called before Language Server started",
-                logging.ERROR,
-            )
-            raise MultilspyException("Language Server not started")
-
-        absolute_file_path = str(PurePath(self.repository_root_path, relative_file_path))
-        uri = pathlib.Path(absolute_file_path).as_uri()
-
-        # Ensure the file is open
-        assert uri in self.open_file_buffers
-
-        file_buffer = self.open_file_buffers[uri]
-        file_buffer.version += 1
-        del_start_idx = TextUtils.get_index_from_line_col(file_buffer.contents, start["line"], start["character"])
-        del_end_idx = TextUtils.get_index_from_line_col(file_buffer.contents, end["line"], end["character"])
-        deleted_text = file_buffer.contents[del_start_idx:del_end_idx]
-        file_buffer.contents = file_buffer.contents[:del_start_idx] + file_buffer.contents[del_end_idx:]
-        self.server.notify.did_change_text_document(
-            {
-                LSPConstants.TEXT_DOCUMENT: {
-                    LSPConstants.VERSION: file_buffer.version,
-                    LSPConstants.URI: file_buffer.uri,
-                },
-                LSPConstants.CONTENT_CHANGES: [{LSPConstants.RANGE: {"start": start, "end": end}, "text": ""}],
-            }
-        )
-        return deleted_text
+        pass
 
     def get_open_file_text(self, relative_file_path: str) -> str:
         """
@@ -360,21 +186,7 @@ class LanguageServer:
 
         :param relative_file_path: The relative path of the file to open.
         """
-        if not self.server_started:
-            self.logger.log(
-                "get_open_file_text called before Language Server started",
-                logging.ERROR,
-            )
-            raise MultilspyException("Language Server not started")
-
-        absolute_file_path = str(PurePath(self.repository_root_path, relative_file_path))
-        uri = pathlib.Path(absolute_file_path).as_uri()
-
-        # Ensure the file is open
-        assert uri in self.open_file_buffers
-
-        file_buffer = self.open_file_buffers[uri]
-        return file_buffer.contents
+        pass
 
     async def request_definition(
         self, relative_file_path: str, line: int, column: int
@@ -389,72 +201,7 @@ class LanguageServer:
 
         :return List[multilspy_types.Location]: A list of locations where the symbol is defined
         """
-
-        if not self.server_started:
-            self.logger.log(
-                "find_function_definition called before Language Server started",
-                logging.ERROR,
-            )
-            raise MultilspyException("Language Server not started")
-
-        with self.open_file(relative_file_path):
-            # sending request to the language server and waiting for response
-            response = await self.server.send.definition(
-                {
-                    LSPConstants.TEXT_DOCUMENT: {
-                        LSPConstants.URI: pathlib.Path(
-                            str(PurePath(self.repository_root_path, relative_file_path))
-                        ).as_uri()
-                    },
-                    LSPConstants.POSITION: {
-                        LSPConstants.LINE: line,
-                        LSPConstants.CHARACTER: column,
-                    },
-                }
-            )
-
-        ret: List[multilspy_types.Location] = []
-        if isinstance(response, list):
-            # response is either of type Location[] or LocationLink[]
-            for item in response:
-                assert isinstance(item, dict)
-                if LSPConstants.URI in item and LSPConstants.RANGE in item:
-                    new_item: multilspy_types.Location = {}
-                    new_item.update(item)
-                    new_item["absolutePath"] = PathUtils.uri_to_path(new_item["uri"])
-                    new_item["relativePath"] = PathUtils.get_relative_path(new_item["absolutePath"], self.repository_root_path)
-                    ret.append(multilspy_types.Location(new_item))
-                elif (
-                    LSPConstants.ORIGIN_SELECTION_RANGE in item
-                    and LSPConstants.TARGET_URI in item
-                    and LSPConstants.TARGET_RANGE in item
-                    and LSPConstants.TARGET_SELECTION_RANGE in item
-                ):
-                    new_item: multilspy_types.Location = {}
-                    new_item["uri"] = item[LSPConstants.TARGET_URI]
-                    new_item["absolutePath"] = PathUtils.uri_to_path(new_item["uri"])
-                    new_item["relativePath"] = PathUtils.get_relative_path(new_item["absolutePath"], self.repository_root_path)
-                    new_item["range"] = item[LSPConstants.TARGET_SELECTION_RANGE]
-                    ret.append(multilspy_types.Location(**new_item))
-                else:
-                    assert False, f"Unexpected response from Language Server: {item}"
-        elif isinstance(response, dict):
-            # response is of type Location
-            assert LSPConstants.URI in response
-            assert LSPConstants.RANGE in response
-
-            new_item: multilspy_types.Location = {}
-            new_item.update(response)
-            new_item["absolutePath"] = PathUtils.uri_to_path(new_item["uri"])
-            new_item["relativePath"] = PathUtils.get_relative_path(new_item["absolutePath"], self.repository_root_path)
-            ret.append(multilspy_types.Location(**new_item))
-        elif response is None:
-            # LSP spec allows null response when no definition is found
-            pass
-        else:
-            assert False, f"Unexpected response from Language Server: {response}"
-
-        return ret
+        pass
 
     async def request_references(
         self, relative_file_path: str, line: int, column: int
@@ -469,40 +216,7 @@ class LanguageServer:
 
         :return List[multilspy_types.Location]: A list of locations where the symbol is referenced
         """
-
-        if not self.server_started:
-            self.logger.log(
-                "find_all_callers_of_function called before Language Server started",
-                logging.ERROR,
-            )
-            raise MultilspyException("Language Server not started")
-
-        with self.open_file(relative_file_path):
-            # sending request to the language server and waiting for response
-            response = await self.server.send.references(
-                {
-                    "context": {"includeDeclaration": False},
-                    "textDocument": {
-                        "uri": pathlib.Path(os.path.join(self.repository_root_path, relative_file_path)).as_uri()
-                    },
-                    "position": {"line": line, "character": column},
-                }
-            )
-
-        ret: List[multilspy_types.Location] = []
-        assert isinstance(response, list), f"Unexpected response from Language Server: {response}"
-        for item in response:
-            assert isinstance(item, dict)
-            assert LSPConstants.URI in item
-            assert LSPConstants.RANGE in item
-
-            new_item: multilspy_types.Location = {}
-            new_item.update(item)
-            new_item["absolutePath"] = PathUtils.uri_to_path(new_item["uri"])
-            new_item["relativePath"] = PathUtils.get_relative_path(new_item["absolutePath"], self.repository_root_path)
-            ret.append(multilspy_types.Location(**new_item))
-
-        return ret
+        pass
 
     async def request_completions(
         self, relative_file_path: str, line: int, column: int, allow_incomplete: bool = False
@@ -517,86 +231,7 @@ class LanguageServer:
 
         :return List[multilspy_types.CompletionItem]: A list of completions
         """
-        with self.open_file(relative_file_path):
-            open_file_buffer = self.open_file_buffers[
-                pathlib.Path(os.path.join(self.repository_root_path, relative_file_path)).as_uri()
-            ]
-            completion_params: LSPTypes.CompletionParams = {
-                "position": {"line": line, "character": column},
-                "textDocument": {"uri": open_file_buffer.uri},
-                "context": {"triggerKind": LSPTypes.CompletionTriggerKind.Invoked},
-            }
-            response: Union[List[LSPTypes.CompletionItem], LSPTypes.CompletionList, None] = None
-
-            num_retries = 0
-            while response is None or (response["isIncomplete"] and num_retries < 30):
-                await self.completions_available.wait()
-                response: Union[
-                    List[LSPTypes.CompletionItem], LSPTypes.CompletionList, None
-                ] = await self.server.send.completion(completion_params)
-                if isinstance(response, list):
-                    response = {"items": response, "isIncomplete": False}
-                num_retries += 1
-
-            # TODO: Understand how to appropriately handle `isIncomplete`
-            if response is None or (response["isIncomplete"] and not(allow_incomplete)):
-                return []
-
-            if "items" in response:
-                response = response["items"]
-
-            response: List[LSPTypes.CompletionItem] = response
-
-            # TODO: Handle the case when the completion is a keyword
-            items = [item for item in response if item["kind"] != LSPTypes.CompletionItemKind.Keyword]
-
-            completions_list: List[multilspy_types.CompletionItem] = []
-
-            for item in items:
-                assert "insertText" in item or "textEdit" in item
-                assert "kind" in item
-                completion_item = {}
-                if "detail" in item:
-                    completion_item["detail"] = item["detail"]
-                
-                if "label" in item:
-                    completion_item["completionText"] = item["label"]
-                    completion_item["kind"] = item["kind"]
-                elif "insertText" in item:
-                    completion_item["completionText"] = item["insertText"]
-                    completion_item["kind"] = item["kind"]
-                elif "textEdit" in item and "newText" in item["textEdit"]:
-                    completion_item["completionText"] = item["textEdit"]["newText"]
-                    completion_item["kind"] = item["kind"]
-                elif "textEdit" in item and "range" in item["textEdit"]:
-                    new_dot_lineno, new_dot_colno = (
-                        completion_params["position"]["line"],
-                        completion_params["position"]["character"],
-                    )
-                    assert all(
-                        (
-                            item["textEdit"]["range"]["start"]["line"] == new_dot_lineno,
-                            item["textEdit"]["range"]["start"]["character"] == new_dot_colno,
-                            item["textEdit"]["range"]["start"]["line"] == item["textEdit"]["range"]["end"]["line"],
-                            item["textEdit"]["range"]["start"]["character"]
-                            == item["textEdit"]["range"]["end"]["character"],
-                        )
-                    )
-                    
-                    completion_item["completionText"] = item["textEdit"]["newText"]
-                    completion_item["kind"] = item["kind"]
-                elif "textEdit" in item and "insert" in item["textEdit"]:
-                    assert False
-                else:
-                    assert False
-
-                completion_item = multilspy_types.CompletionItem(**completion_item)
-                completions_list.append(completion_item)
-
-            return [
-                json.loads(json_repr)
-                for json_repr in set([json.dumps(item, sort_keys=True) for item in completions_list])
-            ]
+        pass
 
     async def request_document_symbols(self, relative_file_path: str) -> Tuple[List[multilspy_types.UnifiedSymbolInformation], Union[List[multilspy_types.TreeRepr], None]]:
         """
@@ -607,41 +242,7 @@ class LanguageServer:
 
         :return Tuple[List[multilspy_types.UnifiedSymbolInformation], Union[List[multilspy_types.TreeRepr], None]]: A list of symbols in the file, and the tree representation of the symbols
         """
-        with self.open_file(relative_file_path):
-            response = await self.server.send.document_symbol(
-                {
-                    "textDocument": {
-                        "uri": pathlib.Path(os.path.join(self.repository_root_path, relative_file_path)).as_uri()
-                    }
-                }
-            )
-        
-        ret: List[multilspy_types.UnifiedSymbolInformation] = []
-        l_tree = None
-        assert isinstance(response, list), f"Unexpected response from Language Server: {response}"
-        for item in response:
-            assert isinstance(item, dict)
-            assert LSPConstants.NAME in item
-            assert LSPConstants.KIND in item
-
-            if LSPConstants.CHILDREN in item:
-                # TODO: l_tree should be a list of TreeRepr. Define the following function to return TreeRepr as well
-                
-                def visit_tree_nodes_and_build_tree_repr(tree: LSPTypes.DocumentSymbol) -> List[multilspy_types.UnifiedSymbolInformation]:
-                    l: List[multilspy_types.UnifiedSymbolInformation] = []
-                    children = tree['children'] if 'children' in tree else []
-                    if 'children' in tree:
-                        del tree['children']
-                    l.append(multilspy_types.UnifiedSymbolInformation(**tree))
-                    for child in children:
-                        l.extend(visit_tree_nodes_and_build_tree_repr(child))
-                    return l
-                
-                ret.extend(visit_tree_nodes_and_build_tree_repr(item))
-            else:
-                ret.append(multilspy_types.UnifiedSymbolInformation(**item))
-
-        return ret, l_tree
+        pass
     
     async def request_hover(self, relative_file_path: str, line: int, column: int) -> Union[multilspy_types.Hover, None]:
         """
@@ -654,25 +255,7 @@ class LanguageServer:
 
         :return None
         """
-        with self.open_file(relative_file_path):
-            response = await self.server.send.hover(
-                {
-                    "textDocument": {
-                        "uri": pathlib.Path(os.path.join(self.repository_root_path, relative_file_path)).as_uri()
-                    },
-                    "position": {
-                        "line": line,
-                        "character": column,
-                    },
-                }
-            )
-        
-        if response is None:
-            return None
-
-        assert isinstance(response, dict)
-
-        return multilspy_types.Hover(**response)
+        pass
 
     async def request_workspace_symbol(self, query: str) -> Union[List[multilspy_types.UnifiedSymbolInformation], None]:
         """
@@ -683,23 +266,7 @@ class LanguageServer:
 
         :return Union[List[multilspy_types.UnifiedSymbolInformation], None]: A list of matching symbols
         """
-        response = await self.server.send.workspace_symbol({"query": query})
-        if response is None:
-            return None
-
-        assert isinstance(response, list)
-
-        ret: List[multilspy_types.UnifiedSymbolInformation] = []
-        for item in response:
-            assert isinstance(item, dict)
-
-            assert LSPConstants.NAME in item
-            assert LSPConstants.KIND in item
-            assert LSPConstants.LOCATION in item
-
-            ret.append(multilspy_types.UnifiedSymbolInformation(**item))
-
-        return ret
+        pass
 
 
 @ensure_all_methods_implemented(LanguageServer)
@@ -730,7 +297,7 @@ class SyncLanguageServer:
 
         :return SyncLanguageServer: A language specific LanguageServer instance.
         """
-        return SyncLanguageServer(LanguageServer.create(config, logger, repository_root_path), timeout=timeout)
+        pass
 
     @contextmanager
     def open_file(self, relative_file_path: str) -> Iterator[None]:
@@ -739,8 +306,7 @@ class SyncLanguageServer:
 
         :param relative_file_path: The relative path of the file to open.
         """
-        with self.language_server.open_file(relative_file_path):
-            yield
+        pass
 
     def insert_text_at_position(
         self, relative_file_path: str, line: int, column: int, text_to_be_inserted: str
@@ -754,7 +320,7 @@ class SyncLanguageServer:
         :param column: The column number at which text should be inserted.
         :param text_to_be_inserted: The text to insert.
         """
-        return self.language_server.insert_text_at_position(relative_file_path, line, column, text_to_be_inserted)
+        pass
 
     def delete_text_between_positions(
         self,
@@ -765,7 +331,7 @@ class SyncLanguageServer:
         """
         Delete text between the given start and end positions in the given file and return the deleted text.
         """
-        return self.language_server.delete_text_between_positions(relative_file_path, start, end)
+        pass
 
     def get_open_file_text(self, relative_file_path: str) -> str:
         """
@@ -773,7 +339,7 @@ class SyncLanguageServer:
 
         :param relative_file_path: The relative path of the file to open.
         """
-        return self.language_server.get_open_file_text(relative_file_path)
+        pass
    
     @contextmanager
     def start_server(self) -> Iterator["SyncLanguageServer"]:
@@ -782,19 +348,7 @@ class SyncLanguageServer:
 
         :return: None
         """
-        self.loop = asyncio.new_event_loop()
-        loop_thread = threading.Thread(target=self.loop.run_forever, daemon=True)
-        loop_thread.start()
-        ctx = self.language_server.start_server()
-        asyncio.run_coroutine_threadsafe(ctx.__aenter__(), loop=self.loop).result()
-        try:
-            yield self
-        finally:
-            asyncio.run_coroutine_threadsafe(
-                ctx.__aexit__(None, None, None), loop=self.loop
-            ).result()
-            self.loop.call_soon_threadsafe(self.loop.stop)
-            loop_thread.join()
+        pass
 
     def request_definition(self, file_path: str, line: int, column: int) -> List[multilspy_types.Location]:
         """
@@ -807,10 +361,7 @@ class SyncLanguageServer:
 
         :return List[multilspy_types.Location]: A list of locations where the symbol is defined
         """
-        result = asyncio.run_coroutine_threadsafe(
-            self.language_server.request_definition(file_path, line, column), self.loop
-        ).result(timeout=self.timeout)
-        return result
+        pass
 
     def request_references(self, file_path: str, line: int, column: int) -> List[multilspy_types.Location]:
         """
@@ -823,10 +374,7 @@ class SyncLanguageServer:
 
         :return List[multilspy_types.Location]: A list of locations where the symbol is referenced
         """
-        result = asyncio.run_coroutine_threadsafe(
-            self.language_server.request_references(file_path, line, column), self.loop
-        ).result(timeout=self.timeout)
-        return result
+        pass
 
     def request_completions(
         self, relative_file_path: str, line: int, column: int, allow_incomplete: bool = False
@@ -841,11 +389,7 @@ class SyncLanguageServer:
 
         :return List[multilspy_types.CompletionItem]: A list of completions
         """
-        result = asyncio.run_coroutine_threadsafe(
-            self.language_server.request_completions(relative_file_path, line, column, allow_incomplete),
-            self.loop,
-        ).result(timeout=self.timeout)
-        return result
+        pass
 
     def request_document_symbols(self, relative_file_path: str) -> Tuple[List[multilspy_types.UnifiedSymbolInformation], Union[List[multilspy_types.TreeRepr], None]]:
         """
@@ -856,10 +400,7 @@ class SyncLanguageServer:
 
         :return Tuple[List[multilspy_types.UnifiedSymbolInformation], Union[List[multilspy_types.TreeRepr], None]]: A list of symbols in the file, and the tree representation of the symbols
         """
-        result = asyncio.run_coroutine_threadsafe(
-            self.language_server.request_document_symbols(relative_file_path), self.loop
-        ).result(timeout=self.timeout)
-        return result
+        pass
 
     def request_hover(self, relative_file_path: str, line: int, column: int) -> Union[multilspy_types.Hover, None]:
         """
@@ -872,10 +413,7 @@ class SyncLanguageServer:
 
         :return None
         """
-        result = asyncio.run_coroutine_threadsafe(
-            self.language_server.request_hover(relative_file_path, line, column), self.loop
-        ).result(timeout=self.timeout)
-        return result
+        pass
 
     def request_workspace_symbol(self, query: str) -> Union[List[multilspy_types.UnifiedSymbolInformation], None]:
         """
@@ -886,7 +424,4 @@ class SyncLanguageServer:
 
         :return Union[List[multilspy_types.UnifiedSymbolInformation], None]: A list of matching symbols
         """
-        result = asyncio.run_coroutine_threadsafe(
-            self.language_server.request_workspace_symbol(query), self.loop
-        ).result(timeout=self.timeout)
-        return result
+        pass
